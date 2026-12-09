@@ -1,0 +1,462 @@
+openapi: 3.0.3
+info:
+  title: API de Cartelera de Cine
+  version: 1.0.0
+  description: API REST para administrar películas y funciones.
+paths:
+  /api/peliculas/:
+    get:
+      operationId: peliculas_list
+      description: Devuelve todas las películas y funciones registradas.
+      summary: Listar películas
+      tags:
+      - Películas
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PeliculaRespuesta'
+          description: ''
+    post:
+      operationId: peliculas_create
+      summary: Registrar una película y función
+      tags:
+      - Películas
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PeliculaEntrada'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PeliculaEntrada'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PeliculaEntrada'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PeliculaCreadoRespuesta'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+          description: ''
+  /api/peliculas/{pelicula_id}/:
+    get:
+      operationId: peliculas_retrieve
+      summary: Consultar una película
+      parameters:
+      - in: path
+        name: pelicula_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Películas
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PeliculaRespuesta'
+          description: ''
+        '404':
+          description: No existe la película.
+    put:
+      operationId: peliculas_update
+      summary: Actualizar una película
+      parameters:
+      - in: path
+        name: pelicula_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Películas
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PeliculaEntrada'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PeliculaEntrada'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PeliculaEntrada'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PeliculaActualizadoRespuesta'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+          description: ''
+    delete:
+      operationId: peliculas_destroy
+      summary: Eliminar una película
+      parameters:
+      - in: path
+        name: pelicula_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Películas
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Película eliminada.
+  /api/token/:
+    post:
+      operationId: token_create
+      description: |-
+        Takes a set of user credentials and returns an access and refresh JSON web
+        token pair to prove the authentication of those credentials.
+      tags:
+      - token
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenObtainPair'
+          description: ''
+  /api/token/refresh/:
+    post:
+      operationId: token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - token
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+components:
+  schemas:
+    ClasificacionEnum:
+      enum:
+      - ATP
+      - '+7'
+      - '+13'
+      - '+16'
+      - '+18'
+      type: string
+      description: |-
+        * `ATP` - Apta para todos
+        * `+7` - +7
+        * `+13` - +13
+        * `+16` - +16
+        * `+18` - +18
+    ErrorRespuesta:
+      type: object
+      properties:
+        error:
+          type: string
+        detalles:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+      required:
+      - error
+    FormatoEnum:
+      enum:
+      - 2D
+      - 3D
+      - IMAX
+      type: string
+      description: |-
+        * `2D` - 2D
+        * `3D` - 3D
+        * `IMAX` - IMAX
+    GeneroEnum:
+      enum:
+      - accion
+      - aventura
+      - comedia
+      - drama
+      - terror
+      - ciencia_ficcion
+      - animacion
+      - documental
+      type: string
+      description: |-
+        * `accion` - Acción
+        * `aventura` - Aventura
+        * `comedia` - Comedia
+        * `drama` - Drama
+        * `terror` - Terror
+        * `ciencia_ficcion` - Ciencia ficción
+        * `animacion` - Animación
+        * `documental` - Documental
+    IdiomaEnum:
+      enum:
+      - espanol
+      - ingles
+      - frances
+      - portugues
+      - japones
+      - coreano
+      type: string
+      description: |-
+        * `espanol` - Español
+        * `ingles` - Inglés
+        * `frances` - Francés
+        * `portugues` - Portugués
+        * `japones` - Japones
+        * `coreano` - Coreano
+    PeliculaActualizadoRespuesta:
+      type: object
+      properties:
+        id:
+          type: integer
+        titulo:
+          type: string
+        descripcion:
+          type: string
+        genero:
+          type: string
+        director:
+          type: string
+        duracion:
+          type: integer
+        clasificacion:
+          type: string
+        idioma:
+          type: string
+        formato:
+          type: string
+        precio_entrada:
+          type: string
+        sala:
+          type: string
+        fecha_funcion:
+          type: string
+          format: date
+        hora_funcion:
+          type: string
+          format: time
+        fecha_registro:
+          type: string
+          format: date
+        mensaje:
+          type: string
+      required:
+      - clasificacion
+      - descripcion
+      - director
+      - duracion
+      - fecha_funcion
+      - fecha_registro
+      - formato
+      - genero
+      - hora_funcion
+      - id
+      - idioma
+      - mensaje
+      - precio_entrada
+      - sala
+      - titulo
+    PeliculaCreadoRespuesta:
+      type: object
+      properties:
+        mensaje:
+          type: string
+        pelicula:
+          $ref: '#/components/schemas/PeliculaRespuesta'
+      required:
+      - mensaje
+      - pelicula
+    PeliculaEntrada:
+      type: object
+      properties:
+        titulo:
+          type: string
+          maxLength: 150
+          pattern: ^[\w\s.,:;!?()'\u2019&+\-]+$
+        descripcion:
+          type: string
+          maxLength: 1000
+        genero:
+          $ref: '#/components/schemas/GeneroEnum'
+        director:
+          type: string
+          maxLength: 100
+          pattern: ^[\w\s.,:;!?()'\u2019&+\-]+$
+        duracion:
+          type: integer
+          maximum: 300
+          minimum: 60
+        clasificacion:
+          $ref: '#/components/schemas/ClasificacionEnum'
+        idioma:
+          $ref: '#/components/schemas/IdiomaEnum'
+        formato:
+          $ref: '#/components/schemas/FormatoEnum'
+        precio_entrada:
+          type: number
+          format: double
+          maximum: 20000
+          minimum: 2000
+        sala:
+          type: string
+          maxLength: 50
+          pattern: ^[\w -]+$
+        fecha_funcion:
+          type: string
+          format: date
+        hora_funcion:
+          type: string
+          format: time
+      required:
+      - clasificacion
+      - director
+      - duracion
+      - fecha_funcion
+      - formato
+      - genero
+      - hora_funcion
+      - idioma
+      - precio_entrada
+      - sala
+      - titulo
+    PeliculaRespuesta:
+      type: object
+      properties:
+        id:
+          type: integer
+        titulo:
+          type: string
+        descripcion:
+          type: string
+        genero:
+          type: string
+        director:
+          type: string
+        duracion:
+          type: integer
+        clasificacion:
+          type: string
+        idioma:
+          type: string
+        formato:
+          type: string
+        precio_entrada:
+          type: string
+        sala:
+          type: string
+        fecha_funcion:
+          type: string
+          format: date
+        hora_funcion:
+          type: string
+          format: time
+        fecha_registro:
+          type: string
+          format: date
+      required:
+      - clasificacion
+      - descripcion
+      - director
+      - duracion
+      - fecha_funcion
+      - fecha_registro
+      - formato
+      - genero
+      - hora_funcion
+      - id
+      - idioma
+      - precio_entrada
+      - sala
+      - titulo
+    TokenObtainPair:
+      type: object
+      properties:
+        username:
+          type: string
+          writeOnly: true
+        password:
+          type: string
+          writeOnly: true
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          readOnly: true
+      required:
+      - access
+      - password
+      - refresh
+      - username
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
