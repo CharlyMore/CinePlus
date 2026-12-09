@@ -1,0 +1,6 @@
+{% load static %}
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Actualizado · Cineplus</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"><link href="{% static 'cineapp/css/cine.css' %}" rel="stylesheet"></head><body><main class="page-shell"><div class="confirm-panel text-center"><p class="eyebrow">Operación completada</p><h1 class="exito">Función actualizada</h1><p id="mensaje">Cargando información...</p><div id="detalle" class="my-4"></div><a class="cine-btn" href="/catalogo/">Volver a la cartelera</a></div></main>
+<script src="{% static 'cineapp/js/cine.js' %}"></script>
+<script>
+const id='{{ pelicula_id }}';async function cargar(){const r=await fetch(`/api/peliculas/${id}/`,{credentials:'same-origin'});if(!r.ok)return document.getElementById('mensaje').textContent='No se pudo cargar.';const p=await r.json();document.getElementById('mensaje').textContent='Los cambios se guardaron correctamente.';document.getElementById('detalle').innerHTML=`<h3>${p.titulo}</h3><p id="descripcion" class="meta movie-description"></p><p class="meta">${p.fecha_funcion} · ${formatearHoraCine(p.hora_funcion)} · Sala ${p.sala}</p>`;document.getElementById('descripcion').textContent=p.descripcion}cargar();
+</script></body></html>

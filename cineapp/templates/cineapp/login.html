@@ -1,0 +1,40 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acceso · Cineplus</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{% static 'cineapp/css/cine.css' %}" rel="stylesheet">
+  <style>
+    body { min-height:100vh; display:grid; place-items:center; }
+  </style>
+</head>
+<body>
+  <div class="login-panel">
+    <p class="eyebrow">Acceso privado</p>
+    <h1 class="cine-brand mb-2">CINE<span>PLUS</span></h1>
+    <p class="text-secondary mb-4">Ingresa tus credenciales para gestionar la cartelera.</p>
+    <form id="formLogin">
+      {% csrf_token %}
+      <div class="mb-3"><label for="username" class="form-label">Usuario</label><input type="text" id="username" class="form-control" autocomplete="username" maxlength="20" required></div>
+      <div class="mb-4"><label for="password" class="form-label">Contraseña</label><input type="password" id="password" class="form-control" autocomplete="current-password" maxlength="20" required></div>
+      <button type="submit" class="cine-btn w-100" id="btn-login">Iniciar sesión</button>
+    </form>
+    <p id="mensaje" class="mt-3 text-center" role="status"></p>
+  </div>
+  <script>
+    const formulario=document.getElementById('formLogin'),mensaje=document.getElementById('mensaje'),boton=document.getElementById('btn-login'),csrf=document.querySelector('[name=csrfmiddlewaretoken]').value;
+    formulario.onsubmit=async e=>{
+      e.preventDefault();mensaje.textContent='';boton.disabled=true;boton.textContent='Iniciando sesión...';
+      try{
+        const r=await fetch('/web/login/',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRFToken':csrf},body:JSON.stringify({username:username.value,password:password.value})});const d=await r.json();
+        if(r.ok){mensaje.textContent='Acceso correcto';mensaje.className='exito mt-3 text-center';location.href='/inicio/';}
+        else{mensaje.textContent=d.error||'Error al iniciar sesión';mensaje.className='error mt-3 text-center';}
+      }catch(error){mensaje.textContent='No se pudo conectar con el servidor.';mensaje.className='error mt-3 text-center';}
+      finally{boton.disabled=false;boton.textContent='Iniciar sesión';}
+    };
+  </script>
+</body>
+</html>

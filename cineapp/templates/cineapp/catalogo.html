@@ -1,0 +1,42 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Cartelera · Cineplus</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{% static 'cineapp/css/cine.css' %}" rel="stylesheet">
+</head>
+<body>
+{% csrf_token %}
+<nav class="cine-navbar navbar">
+  <div class="container py-2">
+    <a class="cine-brand" href="/inicio/">CINE<span>PLUS</span></a>
+    <div class="cine-nav d-flex align-items-center gap-3"><a href="/inicio/">Inicio</a><a class="active" href="/catalogo/">Cartelera</a><a href="/crear/">Nueva función</a></div>
+  </div>
+</nav>
+<main class="page-shell">
+  <div class="page-heading"><div><p class="eyebrow">Ahora en exhibición</p><h1>Cartelera</h1></div><a class="cine-btn" href="/crear/">Registrar película</a></div>
+  <p id="mensaje" class="text-center"></p>
+  <div id="peliculas" class="row g-4"></div>
+</main>
+<script src="{% static 'cineapp/js/cine.js' %}"></script>
+<script>
+async function cargar(){
+  const r=await fetch('/api/peliculas/',{credentials:'same-origin'});
+  if(r.status===401)return location.replace('/?expired=1');
+  const datos=await r.json(),cont=document.getElementById('peliculas');
+  cont.innerHTML='';
+  if(!datos.length){document.getElementById('mensaje').textContent='No hay funciones registradas.';return;}
+  datos.forEach(p=>{
+    const c=document.createElement('div');c.className='col-md-6 col-lg-4';
+    const precio=new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(Number(p.precio_entrada));
+    c.innerHTML=`<article class="movie-card"><p class="eyebrow">${p.formato} · ${p.clasificacion}</p><h2>${p.titulo}</h2><p class="meta movie-description" data-description></p><p class="meta"><strong>Género</strong> · ${p.genero}</p><p class="meta"><strong>Director</strong> · ${p.director}</p><p class="meta"><strong>Duración</strong> · ${p.duracion} min</p><p class="meta"><strong>${p.fecha_funcion}</strong> · ${formatearHoraCine(p.hora_funcion)}</p><p class="meta"><strong>Sala ${p.sala}</strong> · ${precio}</p><div class="d-flex gap-2 mt-4"><a class="cine-btn" href="/ver/${p.id}/">Ver</a><a class="cine-btn cine-btn-secondary" href="/editar/${p.id}/">Editar</a><a class="cine-btn danger" href="/eliminar/${p.id}/">Eliminar</a></div></article>`;
+    c.querySelector('[data-description]').textContent=p.descripcion;
+    cont.appendChild(c);
+  });
+}
+cargar();
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Nueva función · Cineplus</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{% static 'cineapp/css/cine.css' %}" rel="stylesheet">
+</head>
+<body>
+{% csrf_token %}
+<nav class="cine-navbar navbar"><div class="container py-2"><a class="cine-brand" href="/inicio/">CINE<span>PLUS</span></a><div class="cine-nav d-flex gap-3"><a href="/catalogo/">Cartelera</a><a class="active" href="/crear/">Nueva función</a></div></div></nav>
+<main class="page-shell">
+  <div class="panel">
+    <p class="eyebrow">Nuevo registro</p><h1 class="mb-3">Película y función</h1>
+    <p class="text-secondary mb-4">Completa todos los campos marcados con <span class="text-danger">*</span>. La función debe ser futura y no coincidir con otra en la misma sala.</p>
+    <form id="formPelicula" novalidate>
+      <div class="mb-3"><label for="titulo">Título</label><input class="form-control" id="titulo" maxlength="150" required><div class="invalid-feedback"></div></div>
+      <div class="mb-3"><label for="descripcion" class="opcional">Descripción de la función (opcional)</label><textarea class="form-control" id="descripcion" rows="4" maxlength="1000"></textarea><div class="invalid-feedback"></div></div>
+      <div class="mb-3"><label for="genero">Género</label><select class="form-select" id="genero" required><option value="accion">Acción</option><option value="aventura">Aventura</option><option value="comedia">Comedia</option><option value="drama">Drama</option><option value="terror">Terror</option><option value="ciencia_ficcion">Ciencia ficción</option><option value="animacion">Animación</option><option value="documental">Documental</option></select><div class="invalid-feedback"></div></div>
+      <div class="mb-3"><label for="director">Director</label><input class="form-control" id="director" maxlength="100" required><div class="invalid-feedback"></div></div>
+      <div class="row"><div class="col-md-6 mb-3"><label for="duracion">Duración</label><input type="number" class="form-control" id="duracion" min="60" max="300" required><div class="invalid-feedback"></div></div><div class="col-md-6 mb-3"><label for="clasificacion">Clasificación</label><select class="form-select" id="clasificacion" required><option>ATP</option><option>+7</option><option>+13</option><option>+16</option><option>+18</option></select><div class="invalid-feedback"></div></div></div>
+      <div class="row"><div class="col-md-6 mb-3"><label for="idioma">Idioma</label><select class="form-select" id="idioma" required><option value="espanol">Español</option><option value="ingles">Inglés</option><option value="frances">Francés</option><option value="portugues">Portugués</option><option value="japones">Japones</option><option value="coreano">Coreano</option></select><div class="invalid-feedback"></div></div><div class="col-md-6 mb-3"><label for="formato">Formato</label><select class="form-select" id="formato" required><option>2D</option><option>3D</option><option>IMAX</option></select><div class="invalid-feedback"></div></div></div>
+      <div class="row"><div class="col-md-6 mb-3"><label for="precio_entrada">Precio de entrada (CLP)</label><input type="number" class="form-control" id="precio_entrada" min="2000" max="20000" step="1" required><div class="invalid-feedback"></div></div><div class="col-md-6 mb-3"><label for="sala">Sala</label><input class="form-control" id="sala" maxlength="50" required><div class="invalid-feedback"></div></div></div>
+      <div class="row"><div class="col-md-6 mb-3"><label for="fecha_funcion">Fecha de función</label><input type="date" class="form-control" id="fecha_funcion" min="{{ fecha_actual }}" value="{{ fecha_actual }}" required><div class="invalid-feedback"></div></div><div class="col-md-4 mb-3"><label for="hora_funcion">Hora</label><input type="text" class="form-control" id="hora_funcion" inputmode="numeric" placeholder="10:00" pattern="(0[1-9]|1[0-2]):[0-5][0-9]" maxlength="5" required><div class="invalid-feedback"></div></div><div class="col-md-2 mb-3"><label for="periodo_hora">AM/PM</label><select class="form-select" id="periodo_hora" required><option value="" selected disabled>--</option><option value="AM">AM</option><option value="PM">PM</option></select><div class="invalid-feedback"></div></div></div>
+      <button class="cine-btn w-100" id="btnRegistrar">Registrar función</button>
+    </form>
+    <p id="mensaje" class="mt-3 text-center"></p><a class="d-block text-center mt-3 text-light" href="/catalogo/">Volver a la cartelera</a>
+  </div>
+</main>
+<script src="{% static 'cineapp/js/cine.js' %}"></script>
+<script>
+const form=document.getElementById('formPelicula'),mensaje=document.getElementById('mensaje'),csrf=document.querySelector('[name=csrfmiddlewaretoken]').value;
+const campos=['titulo','genero','director','duracion','clasificacion','idioma','formato','precio_entrada','sala','fecha_funcion','hora_funcion','periodo_hora'];
+function limpiarErrores(){campos.forEach(c=>{const campo=document.getElementById(c);campo.classList.remove('is-invalid');campo.nextElementSibling.textContent=''});mensaje.textContent=''}
+function mostrarError(campoId,texto){const campo=document.getElementById(campoId);if(!campo)return false;campo.classList.add('is-invalid');campo.nextElementSibling.textContent=texto;return true}
+function validarCampos(){let valido=true;campos.forEach(c=>{const campo=document.getElementById(c);if(!campo.checkValidity()){valido=false;let texto='Este campo es obligatorio.';if(campo.validity.rangeUnderflow)texto=c==='duracion'?'La duración mínima es de 60 minutos.':c==='precio_entrada'?'El precio debe ser de al menos $2.000 CLP.':c==='fecha_funcion'?'La fecha de función no puede ser anterior a hoy.':'El valor no puede ser negativo.';else if(campo.validity.rangeOverflow)texto=c==='duracion'?'La duración máxima es de 300 minutos.':c==='precio_entrada'?'El precio no puede superar los $20.000 CLP.':'El valor supera el máximo permitido.';else if(campo.validity.patternMismatch)texto='Ingresa la hora en formato de 12 horas, por ejemplo 10:00.';mostrarError(c,texto)}});return valido}
+function mostrarErroresServidor(detalles){let mostrados=false;Object.entries(detalles||{}).forEach(([campo,errores])=>{const texto=Array.isArray(errores)?errores.join(' '):String(errores);mostrados=mostrarError(campo,texto)||mostrados});return mostrados}
+form.onsubmit=async e=>{e.preventDefault();limpiarErrores();if(!validarCampos())return;const datos={titulo:titulo.value.trim(),descripcion:descripcion.value.trim(),genero:genero.value,director:director.value.trim(),duracion:Number(duracion.value),clasificacion:clasificacion.value,idioma:idioma.value,formato:formato.value,precio_entrada:Number(precio_entrada.value),sala:sala.value.trim(),fecha_funcion:fecha_funcion.value,hora_funcion:convertirHoraCineA24(hora_funcion.value,periodo_hora.value)};
+const r=await fetch('/api/peliculas/',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRFToken':csrf},body:JSON.stringify(datos)});const d=await r.json();if(r.ok){mensaje.textContent=d.mensaje;mensaje.className='exito';setTimeout(()=>location.href='/catalogo/',800)}else if(!mostrarErroresServidor(d.detalles)){mensaje.textContent=d.error||'No se pudo registrar la función.';mensaje.className='error'}};
+</script>
+</body>
+</html>

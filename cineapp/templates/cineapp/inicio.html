@@ -1,0 +1,43 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cineplus</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{% static 'cineapp/css/cine.css' %}" rel="stylesheet">
+</head>
+<body>
+  {% csrf_token %}
+  <nav class="cine-navbar navbar">
+    <div class="container py-2">
+      <a class="cine-brand" href="/inicio/">CINE<span>PLUS</span></a>
+      <div class="cine-nav d-flex align-items-center gap-3">
+        <a class="active" href="/inicio/">Inicio</a>
+        <a href="/catalogo/">Cartelera</a>
+        <a href="/crear/">Nueva función</a>
+        <button id="CerrarSession" class="cine-btn cine-btn-secondary py-1">Cerrar sesión</button>
+      </div>
+    </div>
+  </nav>
+  <main class="hero-cine">
+    <div>
+      <p class="eyebrow">Gestión de exhibición</p>
+      <h1 class="hero-title">Tu cartelera,<br>en primera fila.</h1>
+      <p class="hero-copy">Administra películas, salas, horarios y formatos desde un único espacio visual diseñado para el cine.</p>
+      <a href="/catalogo/" class="cine-btn mt-3">Explorar cartelera</a>
+    </div>
+    <div class="hero-visual">
+      <img class="hero-art" src="{% static 'cineapp/img/sala-cine.svg' %}" alt="Ilustración de una sala de cine con pantalla iluminada y butacas rojas">
+    </div>
+  </main>
+  <script>
+    document.getElementById('CerrarSession').onclick = async function () {
+      if (!confirm('¿Deseas cerrar sesión?')) return;
+      await fetch('/web/logout/', { method:'POST', credentials:'same-origin', headers:{'X-CSRFToken':document.querySelector('[name=csrfmiddlewaretoken]').value} });
+      window.location.href='/';
+    };
+  </script>
+</body>
+</html>
