@@ -1,6 +1,11 @@
 """
 Django settings for cine project.
 """
+import pymysql
+
+pymysql.install_as_MySQLdb()
+
+
 
 from pathlib import Path
 from datetime import timedelta
